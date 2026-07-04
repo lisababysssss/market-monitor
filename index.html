@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tech Market Monitor · AI科技市场监测 — US · CN · KR · HK</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#2d333b;
+    --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff;
+    --green:#3fb950; --red:#f85149; --amber:#d29922; --purple:#bc8cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,'PingFang SC','Microsoft YaHei','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;padding:16px}
+  .wrap{max-width:1280px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding-right:110px}
+  h1{font-size:19px;font-weight:700}
+  h1 span{color:var(--accent)}
+  .date{color:var(--muted);font-size:13px}
+  .langbtn{position:fixed;top:12px;right:12px;z-index:99;background:#0d2440;color:var(--accent);border:1px solid #1f6feb;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .regime{background:linear-gradient(90deg,#2d2416,#1c2129);border:1px solid var(--amber);border-radius:10px;padding:12px 16px;margin-bottom:16px}
+  .regime b{color:var(--amber)}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .card h2{font-size:13px;letter-spacing:.06em;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+  .card h2::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--accent);display:inline-block;flex-shrink:0}
+  .mkt{border-left:3px solid var(--border)}
+  .mkt .idx{font-size:16px;font-weight:700}
+  .mkt .lvl{font-size:21px;font-weight:700;margin:2px 0}
+  .up{color:var(--green)} .dn{color:var(--red)} .neu{color:var(--amber)}
+  .mkt .note{color:var(--muted);font-size:12px;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  table.wide{min-width:640px}
+  th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:.04em}
+  td{padding:8px;border-bottom:1px solid #21262d;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .p-high{background:#12311a;color:var(--green);border:1px solid #2ea043}
+  .p-med{background:#332600;color:var(--amber);border:1px solid #9e6a03}
+  .p-low{background:#3d1418;color:var(--red);border:1px solid #da3633}
+  .p-info{background:#0d2440;color:var(--accent);border:1px solid #1f6feb}
+  .bar{height:6px;border-radius:3px;background:#21262d;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;border-radius:3px}
+  .flow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #21262d;gap:10px;flex-wrap:wrap}
+  .flow:last-child{border-bottom:none}
+  .flow .who{font-weight:600}
+  .flow .what{color:var(--muted);font-size:12px}
+  .gauge{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+  .gnum{font-size:38px;font-weight:800;color:var(--amber)}
+  .glabel{font-size:13px;color:var(--muted)}
+  .track{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red),var(--amber) 50%,var(--green));flex:1;min-width:120px}
+  .track b{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px}
+  ul.clean{list-style:none}
+  ul.clean li{padding:7px 0 7px 18px;position:relative;border-bottom:1px solid #21262d}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:'▸';position:absolute;left:0;color:var(--accent)}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:9px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .tabs button.on{background:#0d2440;color:var(--accent);border-color:#1f6feb}
+  .action{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #21262d}
+  .action:last-child{border-bottom:none}
+  .action .tag{flex-shrink:0;width:76px;text-align:center;align-self:flex-start;padding:4px 0;border-radius:6px;font-size:11px;font-weight:700}
+  .t-buy{background:#12311a;color:var(--green)} .t-trim{background:#3d1418;color:var(--red)}
+  .t-watch{background:#0d2440;color:var(--accent)} .t-hedge{background:#332600;color:var(--amber)}
+  .cal td:first-child{color:var(--accent);font-weight:600;white-space:nowrap}
+  .src{font-size:12px;color:var(--muted);margin-top:16px}
+  .src a{color:var(--accent);text-decoration:none}
+  .foot{margin-top:14px;color:var(--muted);font-size:11px}
+  section{margin-bottom:12px}
+  .ah-flip{color:var(--purple);font-weight:700}
+  #ver-cn{display:none}
+  @media (max-width:480px){
+    body{padding:10px;font-size:13.5px}
+    header{padding-right:0;margin-top:44px}
+    h1{font-size:17px}
+    .mkt .lvl{font-size:19px}
+    .gnum{font-size:32px}
+    .card{padding:12px}
+  }
+</style>
+</head>
+<body>
+
+<button class="langbtn" id="langbtn" onclick="toggleLang()">中文</button>
+
+<!-- ============================== ENGLISH ============================== -->
+<div class="wrap" id="ver-en">
+
+<header>
+  <h1>AI TECH MARKET MONITOR <span>· US / CHINA / KOREA / HK</span></h1>
+  <div class="date">Snapshot: Friday, July 3, 2026 (Asia close incorporated)</div>
+</header>
+
+<div class="regime">
+  <b>REGIME: RISK-OFF FADING INTO A TWO-WAY TAPE — STAGFLATION TENSION IS THE NEW AXIS.</b>
+  July 2 washout (Nasdaq −4.1% Jul 1 → KOSPI −7.9%, SHCOMP −2.0%, ChiNext −5.7%, STAR 50 −7.7%) met a game-changer: June payrolls badly missed (57k vs 113k consensus, ADP 98k, prior months −74k revisions) — the July Fed hike is effectively off the table and 2-yr yields eased. Asia rebounded Jul 3 on the Fed-relief trade (KOSPI +2.9%, HSI +1.3%), though A-share growth boards only moderated their decline. But this is a growth scare, not clean disinflation: core PCE at 3.4% means the Fed can't cut either. Weak jobs + sticky inflation + record AI positioning = whipsaw regime until mid-July CPI decides direction. Structural AI capex story remains intact.
+</div>
+
+<section class="grid g4">
+  <div class="card mkt" style="border-left-color:var(--amber)">
+    <div class="idx">🇺🇸 NASDAQ / S&P</div>
+    <div class="lvl neu">Stabilizing</div>
+    <div>Jul 1: Nasdaq −4.1%, S&P −2.6% · Jul 2: weak jobs → hike bets pared, 2y yield eased</div>
+    <div class="note">Jul 3 shortened session, Jul 4 holiday — thin liquidity, gap risk. Support ~23,700. Semis +80% H1 → still digesting.</div>
+  </div>
+  <div class="card mkt" style="border-left-color:var(--green)">
+    <div class="idx">🇰🇷 KOSPI</div>
+    <div class="lvl up">7,870 · +2.9% (Jul 3)</div>
+    <div>Samsung +6.8% (₩305,500) · Hynix +4.6% (₩2.289m)</div>
+    <div class="note">Rebound after Jul 2 −7.89% crash to 7,648 (3-wk low), triggered by Meta cloud/self-build fears. Brokerages push back: compute in "absolute shortage." Still ~−16% from Jun 19 record 9,385.</div>
+  </div>
+  <div class="card mkt" style="border-left-color:var(--green)">
+    <div class="idx">🇭🇰 HSI / HSTECH</div>
+    <div class="lvl up">23,350 · +1.28% (Jul 3)</div>
+    <div>HSTECH +1.0% to 4,499 · turnover HK$304.9B</div>
+    <div class="note">Rebound on Fed-hike cooldown after worst week in >1yr. Gold names led (Zijin +9%, Laopu Gold +5%) — defensive/inflation bid inside the bounce. Southbound remains the structural cushion.</div>
+  </div>
+  <div class="card mkt" style="border-left-color:var(--red)">
+    <div class="idx">🇨🇳 A-SHARES</div>
+    <div class="lvl dn">SHCOMP 4,028.9 · −2.03% (Jul 2)</div>
+    <div>SZ Comp −3.85% · <b>ChiNext 创业板 4,017 −5.71% · STAR 50 科创50 1,987 −7.7%</b> · turnover ¥3.45tn, 3,100+ decliners</div>
+    <div class="note">Growth boards bore the brunt — compute hardware/semis led the rout. Jul 3 prelim: declines moderating (SHCOMP ~−1.4%, ChiNext ~−3.8%, STAR 50 ~−1.7%; verify at close). H1 context: STAR 50 +64%, ChiNext +35%, margin balance topped ¥3tn for the first time — leverage froth is the local risk.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Drivers & Sustainability Assessment</h2>
+  <table class="wide">
+    <tr><th style="width:24%">Driver</th><th>What's moving</th><th style="width:13%">Sustainability</th><th style="width:30%">Why / kill switch</th></tr>
+    <tr>
+      <td><b>Hyperscaler capex supercycle</b><br><span style="color:var(--muted);font-size:12px">US semis, HBM, networking, power</span></td>
+      <td>$700–900B 2026 capex (+36% y/y), >$1T seen 2027. New wrinkle: Meta cloud/self-build plans spooked the supply chain Jul 2.</td>
+      <td><span class="pill p-high">HIGH 12mo</span><div class="bar"><i style="width:80%;background:var(--green)"></i></div></td>
+      <td>Compute in "absolute shortage" (Samsung Securities); hyperscalers can't slow without losing the AI war. Kill switch: Q2 earnings showing capex-to-revenue gap widening with no monetization proof.</td>
+    </tr>
+    <tr>
+      <td><b>HBM memory supercycle</b><br><span style="color:var(--muted);font-size:12px">SK Hynix, Samsung, Micron</span></td>
+      <td>Hynix 56% HBM share; ₩392tn Samsung+Hynix fab package (Jul 2). Jul 3 rebound says dip buyers still believe.</td>
+      <td><span class="pill p-med">MED-HIGH</span><div class="bar"><i style="width:65%;background:var(--amber)"></i></div></td>
+      <td>2026 supply sold out, but memory is cyclical and priced near perfection. Kill switch: HBM4 pricing pressure; customer self-build (Meta risk) reducing external demand.</td>
+    </tr>
+    <tr>
+      <td><b>China self-sufficiency / domestic substitution</b><br><span style="color:var(--muted);font-size:12px">Cambricon, SMIC, Huawei chain</span></td>
+      <td>Cambricon rev +160%, profit +185% (Q1); ~500k accelerators planned 2026 on SMIC 7nm. Policy-mandated demand.</td>
+      <td><span class="pill p-high">HIGH multi-yr</span><div class="bar"><i style="width:85%;background:var(--green)"></i></div></td>
+      <td>Most durable driver on the board — geopolitically forced, Fed-insensitive. Risk is price not thesis: valuations extreme; SMIC yield constraints cap volume.</td>
+    </tr>
+    <tr>
+      <td><b>Macro: weak jobs vs sticky inflation</b><br><span style="color:var(--muted);font-size:12px">The swing driver — flipped Jul 2</span></td>
+      <td>NFP 57k (miss), unemployment 4.2%, −74k revisions; July hike off table, yields eased. But core PCE 3.4% blocks cuts. Oil (Iran war) still feeding inflation.</td>
+      <td><span class="pill p-med">MED — CPI decides</span><div class="bar"><i style="width:50%;background:var(--amber)"></i></div></td>
+      <td>Rates headwind easing = tactical relief for long-duration AI. Kill switch for the relief: hot mid-July CPI reviving hike bets, or jobs deteriorating into genuine recession signal (bad for earnings).</td>
+    </tr>
+    <tr>
+      <td><b>Korea retail froth</b><br><span style="color:var(--muted);font-size:12px">Sentiment driver, KOSPI</span></td>
+      <td>Novice-investor boom; top-2 stocks ≈ half of index weight. −7.9% then +2.9% inside 24h is this flow's signature.</td>
+      <td><span class="pill p-low">LOW</span><div class="bar"><i style="width:25%;background:var(--red)"></i></div></td>
+      <td>Classic late-cycle marker; amplifies both directions. Do not underwrite this flow.</td>
+    </tr>
+    <tr>
+      <td><b>Southbound liquidity into HK</b><br><span style="color:var(--muted);font-size:12px">Structural flow driver</span></td>
+      <td>Record US$152B in 12mo to Mar; southbound = 24% of HK turnover. Buying dips in H-share tech.</td>
+      <td><span class="pill p-high">HIGH structural</span><div class="bar"><i style="width:78%;background:var(--green)"></i></div></td>
+      <td>Diversification + HK IPO pipeline is structural. Kill switch: mainland policy restricting outflows — no sign of it.</td>
+    </tr>
+  </table>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <h2>Smart Money Flow</h2>
+    <div class="flow"><div><div class="who">Hedge funds — US semis</div><div class="what">Record 10% long weight in semiconductors (GS PB); software 6% — lowest since 2019. Crowding = the market's biggest vulnerability</div></div><span class="pill p-low">CROWDED LONG</span></div>
+    <div class="flow"><div><div class="who">Foreigners — Korea</div><div class="what">~$62B net sold YTD (mechanical rebalancing after +76%/2025). Jul 3 bargain-hunting rebound — watch KRX data for whether foreigners participated (entry trigger)</div></div><span class="pill p-low">SELLING → ?</span></div>
+    <div class="flow"><div><div class="who">Northbound → A-shares</div><div class="what">Daily net-flow disclosure discontinued (Aug 2024) — track via turnover + snapshots. Latest: northbound + fast money clustering into storage-chip names and glass substrate (BOE, ~RMB654m via SZ Connect)</div></div><span class="pill p-info">SELECTIVE</span></div>
+    <div class="flow"><div><div class="who">Mainland → HK (southbound)</div><div class="what">Record $152B/12mo; adding H-share tech on weakness; passive flows chasing Zhipu/MiniMax inclusion</div></div><span class="pill p-high">BUYING DIPS</span></div>
+    <div class="flow"><div><div class="who">Rotation — defensives & tangibles</div><div class="what">Energy and Consumer Staples printed all-time highs as tech corrected; institutions also shifting into power/physical infrastructure. Q2: +$12B tech ETFs vs −$4.5B discretionary outflows</div></div><span class="pill p-info">DE-RISKING</span></div>
+    <div class="flow"><div><div class="who">Korea corporates/state</div><div class="what">₩392tn Samsung + SK Hynix HBM fab package (Jul 2) — long-cycle conviction beneath the price action</div></div><span class="pill p-high">COMMITTING</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Sentiment & Momentum</h2>
+    <div class="gauge">
+      <div><div class="gnum">31</div><div class="glabel">CNN Fear & Greed<br>= FEAR</div></div>
+      <div class="track"><b style="left:31%"></b></div>
+    </div>
+    <table>
+      <tr><th>Signal</th><th>Read</th></tr>
+      <tr><td>Price momentum</td><td class="neu">Short-term broken but bouncing: KOSPI +2.9% off 3-wk low; US semis attempting to base post-jobs. KOSPI still ~−16% from record</td></tr>
+      <tr><td>Trend (weekly)</td><td class="neu">Uptrend intact on higher timeframe (semis +80% H1, KOSPI +109% at peak) — mean-reversion within a bull until proven otherwise</td></tr>
+      <tr><td>Volatility</td><td class="dn">Extreme whipsaw: KOSPI −7.9% → +2.9% in consecutive sessions; US holiday-thinned liquidity Jul 3–4 raises gap risk</td></tr>
+      <tr><td>Positioning risk</td><td class="dn">Record HF semi longs + Korea retail froth = forced-seller fuel if CPI comes in hot</td></tr>
+      <tr><td>Contrarian setup</td><td class="up">Fear (31) + hike off table + capex intact + dip-buyers active = re-risk window opening, pending CPI confirmation</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Sector Rotation — Where the Money Goes (hedging map)</h2>
+  <table class="wide">
+    <tr><th style="width:16%">Sector</th><th>Money-flow read</th><th style="width:14%">Signal</th><th style="width:32%">Hedging / positioning use</th></tr>
+    <tr><td><b>Tech / Semis</b></td><td>Q2 ETF inflows +$12B but HF positioning at record 10% weight; correcting since Jul 1</td><td><span class="pill p-low">CROWDED</span></td><td>Core exposure — hedge the beta, don't add into bounces until CPI clears</td></tr>
+    <tr><td><b>Energy</b></td><td>All-time highs — double bid: Iran-war oil + inflation hedge flows</td><td><span class="pill p-high">LEADING</span></td><td>Works as an oil-shock hedge for AI longs, but crowded on the same trade; trim if de-escalation</td></tr>
+    <tr><td><b>Consumer Staples</b></td><td>All-time highs; classic de-risking destination this cycle</td><td><span class="pill p-high">LEADING</span></td><td>Hedge value now diminished at ATH valuations — late to add size here</td></tr>
+    <tr><td><b>Healthcare / Pharma</b></td><td>Favored defensive in Q2 playbooks (with staples/utilities); not yet at extremes</td><td><span class="pill p-med">ACCUMULATING</span></td><td>Best remaining defensive value — preferred hedge sleeve vs. staples at highs</td></tr>
+    <tr><td><b>Financials</b></td><td>Rate-cut bets faded by midyear; weak jobs revives cut hopes → mixed. NIMs supported if Fed holds</td><td><span class="pill p-med">MIXED</span></td><td>Two-way: benefits from "no cuts" carry, hurt by genuine growth scare — size small</td></tr>
+    <tr><td><b>Utilities / Power infra</b></td><td>Defensive + AI power-demand kicker; part of the "tangibles" rotation</td><td><span class="pill p-med">ACCUMULATING</span></td><td>The hedge that keeps AI upside — defensive yield plus data-center demand growth</td></tr>
+    <tr><td><b>Consumer Discretionary</b></td><td>−$4.5B Q2 ETF outflows; weak jobs adds pressure</td><td><span class="pill p-low">OUTFLOWS</span></td><td>Funding short candidate; most exposed to labor-market deterioration</td></tr>
+  </table>
+  <div style="color:var(--muted);font-size:12px;margin-top:8px">Rotation tell: staples + energy at ATHs while discretionary bleeds = late-cycle de-risking, not recession positioning — yet. If utilities/staples accelerate AND financials roll over, upgrade to recession posture.</div>
+</section>
+
+<section class="card">
+  <h2>A/H Premium Monitor — dual-listed tech / hardware / resources / AI</h2>
+  <div style="margin-bottom:10px">Hang Seng Stock Connect AH Premium Index: <b>~119</b> (below 120; down sharply from 157.9 peak in Feb-24 — HK is re-rating vs. A-shares). Index >100 = A-shares more expensive.</div>
+  <table class="wide">
+    <tr><th style="width:22%">Name</th><th style="width:14%">Sector</th><th style="width:18%">A vs H</th><th>Read / trade implication</th></tr>
+    <tr><td><b>CATL 宁德时代</b> (300750 / 3750)</td><td>Hardware / battery</td><td class="ah-flip">H premium ~+43%</td><td>Historic flip — international money pays UP for the H line. Scarcity of hard-tech H paper + southbound bid. A-share is the cheap leg.</td></tr>
+    <tr><td><b>Montage Tech 澜起科技</b> (688008 / H)</td><td>AI hardware / interconnect</td><td class="ah-flip">H premium ~+14%</td><td>Same flip pattern in AI-adjacent hard tech. Watch for spread mean-reversion post-lockups.</td></tr>
+    <tr><td><b>GigaDevice 兆易创新</b> (603986 / H)</td><td>Memory / NOR flash</td><td class="ah-flip">H premium ~+25%</td><td>Memory-cycle proxy; H-line premium says global investors want the AI memory story via HK.</td></tr>
+    <tr><td><b>SMIC 中芯国际</b> (688981 / 981)</td><td>Foundry / AI chips</td><td>A premium (wide, typical of dual-listed chips)</td><td>Core domestic-substitution bottleneck. H-share the value leg for the same thesis — pairs well with southbound flow.</td></tr>
+    <tr><td><b>Banks / brokers 金融</b> (ICBC, CCB, CITIC Sec…)</td><td>Financials</td><td>A premium — widest cohort</td><td>Traditional A-premium persists; H-line dividend yields attractive — southbound's favorite carry hedge.</td></tr>
+    <tr><td><b>Resources 资源</b> (CNOOC, Zijin, Chalco…)</td><td>Energy / materials</td><td>A premium — narrowing</td><td>Oil/gold bid + southbound compressing spreads. H resources = inflation hedge with valuation cushion.</td></tr>
+  </table>
+  <div style="color:var(--muted);font-size:12px;margin-top:8px">⚠ Named premiums as last reported (SCMP, Apr–May 2026); index level as of Apr 29. Per-name spreads move daily — daily refresh updates this table; verify live (hsi.com.hk AH Premium page) before executing pairs.</div>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <h2>Market Focus — what everyone is watching</h2>
+    <ul class="clean">
+      <li><b>Stagflation question.</b> NFP 57k + core PCE 3.4%: too weak to hike, too hot to cut. Mid-July CPI is now the single most important print on the calendar.</li>
+      <li><b>Meta self-build risk.</b> Jul 2's chip rout was amplified by Meta's cloud-computing plans; brokerages call compute an "absolute shortage." Any clarification at Meta earnings moves the whole memory/GPU chain.</li>
+      <li><b>AI monetization proof.</b> Does Q2 revenue justify $700–900B capex? Late-July hyperscaler earnings = verdict.</li>
+      <li><b>Memory cycle top-watch.</b> Samsung Q2 preliminary (~Jul 7) is the next hard datapoint for the HBM complex.</li>
+      <li><b>A/H flips spreading?</b> CATL-style H-premiums appearing in hard tech — watch whether new AI listings (Zhipu, MiniMax) sustain HK's re-rating.</li>
+      <li><b>Domestic substitution scale-up.</b> Cambricon 500k-unit target on SMIC 7nm — production/yield confirmations.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Catalyst Calendar</h2>
+    <table class="cal">
+      <tr><td>Jul 3–4</td><td>US half-session + Independence Day holiday — thin liquidity, gap risk into Monday</td></tr>
+      <tr><td>~Jul 7</td><td>Samsung Q2 preliminary — first hard test of memory-cycle strength; sets tone for HBM complex</td></tr>
+      <tr><td>Mid-Jul</td><td>US CPI — THE print: decides whether weak-jobs relief holds or hike bets return</td></tr>
+      <tr><td>Mid-Jul</td><td>TSMC Q2 + monthly sales — cleanest read on real AI silicon demand</td></tr>
+      <tr><td>Late Jul</td><td>SK Hynix Q2 — HBM4 pricing/order commentary</td></tr>
+      <tr><td>Late Jul</td><td>Hyperscaler earnings (MSFT, GOOGL, META, AMZN) — capex guides + AI revenue = monetization verdict; Meta cloud-plan clarity</td></tr>
+      <tr><td>Jul FOMC</td><td>Fed meeting — hike likely off table post-jobs; watch dissent/dot language</td></tr>
+      <tr><td>Early Aug</td><td>July jobs report — confirms or refutes the labor-market rollover</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Actionable Plan</h2>
+  <div class="tabs">
+    <button class="on" onclick="showTab('en','tac',this)">Tactical · 1–2 weeks</button>
+    <button onclick="showTab('en','qtr',this)">Swing · 1–3 months</button>
+  </div>
+  <div id="tac-en">
+    <div class="action"><span class="tag t-buy">RE-RISK½</span><div><b>The jobs miss partially fired your re-entry signal — act at half size.</b> Hike-off-the-table + fear at 31 + dip-buyers active justifies covering hedges and adding starter positions in quality AI names. Full size only after mid-July CPI confirms; a hot print reverses everything.</div></div>
+    <div class="action"><span class="tag t-watch">CONFIRM</span><div><b>Korea: Jul 3's +2.9% bounce needs foreign confirmation.</b> Check KRX investor-type data — if foreigners were net buyers in the rebound, entry trigger #1 fires; add Samsung/Hynix ahead of the ~Jul 7 preliminary. Retail-only bounces fade.</div></div>
+    <div class="action"><span class="tag t-buy">ACCUM</span><div><b>HK: keep scaling into H-share AI/tech alongside southbound</b> — and use the A/H table: prefer the cheap leg (SMIC H, resources H); in flipped names (CATL, GigaDevice) the A-share is now the value entry.</div></div>
+    <div class="action"><span class="tag t-hedge">ROTATE</span><div><b>Rebuild the hedge sleeve in pharma/healthcare and utilities, not staples/energy.</b> Staples and energy are already at ATHs — the crowd beat you there. Pharma is the best remaining defensive value; utilities hedge with an AI-power kicker. Short/underweight consumer discretionary as the funding leg (weak jobs hits it first).</div></div>
+    <div class="action"><span class="tag t-trim">AVOID</span><div><b>No new money into Korea retail-froth thematics, and respect Jul 3–4 US holiday liquidity</b> — avoid oversized orders into a thin tape.</div></div>
+  </div>
+  <div id="qtr-en" style="display:none">
+    <div class="action"><span class="tag t-buy">CORE OW</span><div><b>China domestic substitution chain — most sustainable driver (policy-forced, Fed-insensitive).</b> Express via SMIC (H-line = value leg), domestic equipment/materials, Huawei-chain suppliers rather than Cambricon at perfection pricing.</div></div>
+    <div class="action"><span class="tag t-buy">BUILD</span><div><b>HBM complex through July earnings in tranches.</b> ₩392tn fab commitment + "absolute shortage" pushback support the thesis; the Meta self-build question is the new risk to monitor at late-July earnings. Thesis breaks on HBM4 pricing disappointment, not on macro wobbles.</div></div>
+    <div class="action"><span class="tag t-buy">ROTATE</span><div><b>"Tangibles" rotation: power, grid, data-center physical infrastructure, cooling, networking.</b> Less crowded than semis, same capex stream, doubles as your defensive sleeve via utilities.</div></div>
+    <div class="action"><span class="tag t-watch">PAIRS</span><div><b>A/H spread book:</b> long A-shares of flipped names (CATL, GigaDevice) vs. their H-lines on mean-reversion; long H-shares of wide-A-premium financials/resources for carry + southbound compression. Sized small — spreads can widen before converging.</div></div>
+    <div class="action"><span class="tag t-watch">DECIDE</span><div><b>Late-July hyperscaler earnings = the quarter's fork.</b> Monetization evidence + maintained capex → redeploy fully into semis/HBM. Capex-revenue gap widens + Meta confirms self-build → structurally cut the momentum leg, rotate to China policy names + tangibles + pharma.</div></div>
+    <div class="action"><span class="tag t-hedge">SIZE</span><div><b>Respect concentration math.</b> Two stocks ≈ half of KOSPI; a handful drive Nasdaq. Cap single-theme exposure; keep dry powder — fear regimes in structural bulls print the year's best entries.</div></div>
+  </div>
+</section>
+
+<div class="src card">
+  <h2>Sources</h2>
+  <a href="https://www.cnbc.com/2026/07/02/jobs-report-june-2026-.html">CNBC: June NFP 57k</a> ·
+  <a href="https://www.cnbc.com/amp/2026/07/02/us-treasury-yields-rise-as-investors-await-june-jobs-report.html">CNBC: 2y yield eases, hike bets pared</a> ·
+  <a href="https://www.kiplinger.com/investing/economy/jobs-report-june-2026-what-to-expect">Kiplinger: weak jobs quiets hike talk</a> ·
+  <a href="https://invezz.com/news/2026/07/03/why-are-samsung-and-sk-hynix-stocks-rebounding-sharply-today/">Invezz: Jul 3 Samsung/Hynix rebound</a> ·
+  <a href="https://www.cnbc.com/2026/07/02/samsung-sk-hynix-shares-slide-kospi-tech-selloff-nasdaq.html">CNBC: Jul 2 KOSPI rout</a> ·
+  <a href="https://www.thestandard.com.hk/finance/article/336314/Hong-Kong-shares-close-higher-Zijin-Mining-surges-9pc">The Standard: HSI 23,350 +1.28% (Jul 3)</a> ·
+  <a href="https://stock.jrj.com.cn/2026/07/02150557668799.shtml">JRJ: ChiNext −5.71%, STAR 50 −7.7% (Jul 2)</a> ·
+  <a href="https://www.nbd.com.cn/articles/2026-06-30/4441924.html">NBD: H1 — STAR 50 +64%, ChiNext +35%</a> ·
+  <a href="https://stock.jrj.com.cn/2026/06/30181557636156.shtml">JRJ: margin balance >¥3tn</a> ·
+  <a href="https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-sink-as-jobs-report-fuels-fed-hike-bets-chip-stocks-sell-off-230134285.html">Yahoo: Nasdaq −4.1%</a> ·
+  <a href="https://www.scmp.com/business/china-business/article/3350886/premium-mainland-china-shares-erodes-or-flips-capital-flows-hong-kong">SCMP: A/H premium flips (CATL +43% H)</a> ·
+  <a href="https://www.hsi.com.hk/eng/indexes/all-indexes/ahpremium">HSI: AH Premium Index</a> ·
+  <a href="https://www.scmp.com/business/banking-finance/article/3358201/southbound-stock-connect-flows-surge-record-us152b-driven-hong-kongs-ipo-revival">SCMP: southbound record $152B</a> ·
+  <a href="https://news.futunn.com/en/post/74124625/data-snapshot-northbound-capital-and-top-tier-speculative-funds-jointly">Futu: northbound into storage chips/BOE</a> ·
+  <a href="https://openthemagazine.com/business/hedge-funds-double-down-on-ai-stocks-as-chipmakers-become-wall-streets-biggest-bet">GS PB: record HF semi weight</a> ·
+  <a href="https://www.cnbc.com/2026/06/08/kospi-sk-hynix-samsung-electronics-why-foreign-investors-are-selling.html">CNBC: foreign $62B Korea selling</a> ·
+  <a href="https://www.schwab.com/learn/story/stock-sector-outlook">Schwab: staples/energy ATHs</a> ·
+  <a href="https://www.heygotrade.com/en/blog/defensive-rotation-playbook-q2-2026/">Defensive rotation playbook</a> ·
+  <a href="https://www.scmp.com/tech/article/3351894/revenue-jumps-chinas-cambricon-metax-amid-thirst-domestic-ai-chips">SCMP: Cambricon</a> ·
+  <a href="https://www.cnbc.com/2026/04/30/ai-boom-big-tech-capital-expenditures-now-seen-topping-1-trillion-in-2027-.html">CNBC: capex >$1T 2027</a> ·
+  <a href="https://www.datacenterdynamics.com/en/news/samsung-and-sk-hynix-to-scale-up-memory-production-capacity-in-2026-to-meet-ai-demand/">DCD: ₩392tn HBM fabs</a> ·
+  <a href="https://www.cnn.com/markets/fear-and-greed">CNN Fear & Greed</a>
+</div>
+
+<div class="foot">Static snapshot compiled from public web sources, Jul 3, 2026. HK/Korea = Jul 3 close; A-share = Jul 2 close + Jul 3 intraday prelim. Not investment advice — analyst decision-support only. Verify figures before trading. Tap 中文 (top right) for the Chinese version.</div>
+
+</div>
+
+<!-- ============================== 中文 ============================== -->
+<div class="wrap" id="ver-cn">
+
+<header>
+  <h1>AI科技市场监测 <span>· 美国 / 中国 / 韩国 / 香港</span></h1>
+  <div class="date">快照时间：2026年7月3日（周五，已纳入亚洲收盘）</div>
+</header>
+
+<div class="regime">
+  <b>市场状态：避险情绪消退，转入双向波动 — "滞胀"矛盾成为新主线。</b>
+  7月2日的暴跌（纳指7月1日−4.1% → KOSPI −7.9%、上证 −2.0%、创业板指 −5.7%、科创50 −7.7%）遇上关键变量：美国6月非农大幅低于预期（5.7万 vs 预期11.3万，ADP 9.8万，前值下修7.4万），7月加息预期基本出局，2年期美债收益率回落。7月3日亚洲随"加息降温"交易反弹（KOSPI +2.9%、恒指 +1.3%），但A股双创板块仅跌幅收窄。但这是"增长恐慌"而非干净的通胀回落：核心PCE 3.4% 意味着美联储也无法降息。就业疲软 + 通胀黏性 + AI仓位创纪录 = 大幅震荡格局，方向待7月中旬CPI定夺。AI资本开支的结构性逻辑未变。
+</div>
+
+<section class="grid g4">
+  <div class="card mkt" style="border-left-color:var(--amber)">
+    <div class="idx">🇺🇸 纳斯达克 / 标普</div>
+    <div class="lvl neu">企稳中</div>
+    <div>7/1：纳指−4.1%、标普−2.6% · 7/2：非农爆冷 → 加息预期消退、收益率回落</div>
+    <div class="note">7/3美股半日市、7/4独立日休市 — 流动性稀薄，跳空风险高。支撑位约23,700。半导体上半年+80%后仍在消化。</div>
+  </div>
+  <div class="card mkt" style="border-left-color:var(--green)">
+    <div class="idx">🇰🇷 KOSPI</div>
+    <div class="lvl up">7,870 · +2.9%（7/3）</div>
+    <div>三星电子 +6.8%（₩305,500）· SK海力士 +4.6%（₩228.9万）</div>
+    <div class="note">7/2暴跌−7.89%至7,648（三周新低）后的低吸反弹，导火索为Meta自建云算力传闻。韩国券商反驳：算力"绝对短缺"。距6月19日历史高点9,385仍−16%左右。</div>
+  </div>
+  <div class="card mkt" style="border-left-color:var(--green)">
+    <div class="idx">🇭🇰 恒指 / 恒生科技</div>
+    <div class="lvl up">23,350 · +1.28%（7/3）</div>
+    <div>恒生科技 +1.0% 至 4,499 · 全日成交3,049亿港元</div>
+    <div class="note">加息预期降温推动反弹，此前录得一年多来最差单周。黄金股领涨（紫金矿业+9%、老铺黄金+5%）— 反弹内部仍有防御/通胀买盘。南向资金仍是结构性缓冲垫。</div>
+  </div>
+  <div class="card mkt" style="border-left-color:var(--red)">
+    <div class="idx">🇨🇳 A股</div>
+    <div class="lvl dn">上证 4,028.9 · −2.03%（7/2）</div>
+    <div>深成指 −3.85% · <b>创业板指 4,017 −5.71% · 科创50 1,987 −7.7%</b> · 两市成交3.45万亿，超3,100只个股下跌</div>
+    <div class="note">双创板块首当其冲 — 算力硬件/半导体领跌。7/3盘中初值：跌幅收窄（上证约−1.4%、创业板约−3.8%、科创50约−1.7%；收盘请核实）。上半年背景：科创50 +64%、创业板 +35%，两融余额首破3万亿元 — 杠杆过热是本土风险点。</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>驱动因素与可持续性评估</h2>
+  <table class="wide">
+    <tr><th style="width:24%">驱动因素</th><th>当前动态</th><th style="width:13%">可持续性</th><th style="width:30%">逻辑 / 失效条件</th></tr>
+    <tr>
+      <td><b>超大规模云厂商资本开支周期</b><br><span style="color:var(--muted);font-size:12px">美股半导体、HBM、网络设备、电力</span></td>
+      <td>2026年资本开支7,000–9,000亿美元（+36%），2027年预计超1万亿。新变数：Meta自建云计划7/2惊吓供应链。</td>
+      <td><span class="pill p-high">高·12个月</span><div class="bar"><i style="width:80%;background:var(--green)"></i></div></td>
+      <td>算力"绝对短缺"（三星证券）；巨头减速=输掉AI战争。失效条件：Q2财报显示资本开支与收入缺口继续扩大且无变现证据。</td>
+    </tr>
+    <tr>
+      <td><b>HBM存储超级周期</b><br><span style="color:var(--muted);font-size:12px">SK海力士、三星、美光</span></td>
+      <td>海力士HBM份额56%；三星+海力士392万亿韩元封装厂投资（7/2）。7/3反弹说明抄底资金仍在。</td>
+      <td><span class="pill p-med">中高</span><div class="bar"><i style="width:65%;background:var(--amber)"></i></div></td>
+      <td>2026年产能售罄，但存储是周期行业且定价接近完美。失效条件：HBM4价格承压；客户自研（Meta风险）削减外部需求。</td>
+    </tr>
+    <tr>
+      <td><b>中国自主可控 / 国产替代</b><br><span style="color:var(--muted);font-size:12px">寒武纪、中芯国际、华为链</span></td>
+      <td>寒武纪Q1营收+160%、利润+185%；2026年计划约50万颗加速卡（中芯7nm）。政策驱动的刚性需求。</td>
+      <td><span class="pill p-high">高·多年期</span><div class="bar"><i style="width:85%;background:var(--green)"></i></div></td>
+      <td>全板块最持久的驱动 — 地缘政治倒逼，对美联储不敏感。风险在价格而非逻辑：估值极端；中芯良率限制产量。</td>
+    </tr>
+    <tr>
+      <td><b>宏观：就业疲软 vs 通胀黏性</b><br><span style="color:var(--muted);font-size:12px">摇摆因素 — 7/2反转</span></td>
+      <td>非农5.7万（爆冷）、失业率4.2%、前值下修7.4万；7月加息出局、收益率回落。但核心PCE 3.4%堵死降息。伊朗战争油价仍在推升通胀。</td>
+      <td><span class="pill p-med">中 — CPI定夺</span><div class="bar"><i style="width:50%;background:var(--amber)"></i></div></td>
+      <td>利率逆风缓解=长久期AI资产的战术性利好。失效条件：7月中旬CPI爆表重燃加息预期，或就业恶化演变为真正的衰退信号（伤及盈利）。</td>
+    </tr>
+    <tr>
+      <td><b>韩国散户过热</b><br><span style="color:var(--muted);font-size:12px">情绪驱动，KOSPI</span></td>
+      <td>"新股民"热潮；前两大权重股约占指数一半。24小时内−7.9%再+2.9%正是这类资金的典型特征。</td>
+      <td><span class="pill p-low">低</span><div class="bar"><i style="width:25%;background:var(--red)"></i></div></td>
+      <td>典型的周期后段标志；双向放大波动。不可依赖此类资金流。</td>
+    </tr>
+    <tr>
+      <td><b>南向资金流入港股</b><br><span style="color:var(--muted);font-size:12px">结构性资金驱动</span></td>
+      <td>截至3月的12个月创纪录净买入1,520亿美元；南向占港股成交24%。持续逢低买入H股科技。</td>
+      <td><span class="pill p-high">高·结构性</span><div class="bar"><i style="width:78%;background:var(--green)"></i></div></td>
+      <td>资产多元化+港股IPO管道是结构性因素。失效条件：内地限制资金出境政策 — 目前无迹象。</td>
+    </tr>
+  </table>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <h2>聪明钱流向</h2>
+    <div class="flow"><div><div class="who">对冲基金 — 美股半导体</div><div class="what">半导体多头仓位创纪录达10%（高盛PB数据）；软件仅6% — 2019年以来最低。拥挤度=当前市场最大脆弱点</div></div><span class="pill p-low">极度拥挤</span></div>
+    <div class="flow"><div><div class="who">外资 — 韩国</div><div class="what">年内净卖出约620亿美元（2025年+76%后的机械性再平衡）。7/3低吸反弹 — 关注KRX数据确认外资是否参与（入场信号）</div></div><span class="pill p-low">卖出 → ?</span></div>
+    <div class="flow"><div><div class="who">北向资金 → A股</div><div class="what">每日净买入披露已停止（2024年8月起）— 以成交额+快照跟踪。最新：北向+游资集中买入存储芯片股及玻璃基板概念（京东方，深股通约6.54亿元）</div></div><span class="pill p-info">精选布局</span></div>
+    <div class="flow"><div><div class="who">内地 → 港股（南向）</div><div class="what">12个月创纪录1,520亿美元；逢低加仓H股科技；被动资金追逐智谱/MiniMax纳指效应</div></div><span class="pill p-high">逢低买入</span></div>
+    <div class="flow"><div><div class="who">轮动 — 防御与"实物资产"</div><div class="what">科技回调之际，能源与必需消费创历史新高；机构同时转向电力/实体基础设施。Q2：科技ETF +120亿美元 vs 可选消费流出45亿美元</div></div><span class="pill p-info">降低风险</span></div>
+    <div class="flow"><div><div class="who">韩国产业/国家资本</div><div class="what">三星+SK海力士392万亿韩元HBM封装厂计划（7/2）— 股价波动之下的长周期信心信号</div></div><span class="pill p-high">重仓投入</span></div>
+  </div>
+
+  <div class="card">
+    <h2>情绪与动量</h2>
+    <div class="gauge">
+      <div><div class="gnum">31</div><div class="glabel">CNN恐惧贪婪指数<br>= 恐惧</div></div>
+      <div class="track"><b style="left:31%"></b></div>
+    </div>
+    <table>
+      <tr><th>信号</th><th>解读</th></tr>
+      <tr><td>价格动量</td><td class="neu">短线破位但正在反弹：KOSPI自三周低点+2.9%；美股半导体在非农后尝试筑底。KOSPI距高点仍约−16%</td></tr>
+      <tr><td>趋势（周线）</td><td class="neu">大级别上升趋势未破（半导体上半年+80%、KOSPI高点时+109%）— 在证伪之前视为牛市中的均值回归</td></tr>
+      <tr><td>波动率</td><td class="dn">极端震荡：KOSPI连续两日−7.9% → +2.9%；7/3–7/4美股假期流动性稀薄，跳空风险上升</td></tr>
+      <tr><td>仓位风险</td><td class="dn">对冲基金半导体仓位创纪录+韩国散户过热=若CPI爆表将成为被动抛售的燃料</td></tr>
+      <tr><td>逆向信号</td><td class="up">恐惧（31）+加息出局+资本开支未变+抄底资金活跃=再配置窗口正在打开，待CPI确认</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>板块轮动 — 资金去向（对冲地图）</h2>
+  <table class="wide">
+    <tr><th style="width:16%">板块</th><th>资金流解读</th><th style="width:14%">信号</th><th style="width:32%">对冲 / 配置用途</th></tr>
+    <tr><td><b>科技 / 半导体</b></td><td>Q2 ETF流入+120亿美元，但对冲基金仓位创纪录10%；7/1起回调</td><td><span class="pill p-low">拥挤</span></td><td>核心持仓 — 对冲Beta，CPI落地前不追反弹</td></tr>
+    <tr><td><b>能源</b></td><td>历史新高 — 双重买盘：伊朗战争油价+通胀对冲资金</td><td><span class="pill p-high">领涨</span></td><td>可作AI多头的油价冲击对冲，但与通胀是同一交易，若局势缓和需减仓</td></tr>
+    <tr><td><b>必需消费</b></td><td>历史新高；本轮经典的避险目的地</td><td><span class="pill p-high">领涨</span></td><td>估值已至高位，对冲价值下降 — 现在加仓已晚</td></tr>
+    <tr><td><b>医疗 / 医药</b></td><td>Q2防御手册首选之一（与必需消费/公用事业并列）；尚未极端</td><td><span class="pill p-med">吸筹中</span></td><td>剩余防御价值最佳 — 优于已在高位的必需消费，首选对冲仓</td></tr>
+    <tr><td><b>金融</b></td><td>年中降息预期已消退；就业疲软重燃降息希望 → 多空交织。若美联储按兵不动则净息差有支撑</td><td><span class="pill p-med">双向</span></td><td>两面性：受益于"不降息"的利差，受损于真正的增长恐慌 — 小仓位</td></tr>
+    <tr><td><b>公用事业 / 电力基建</b></td><td>防御属性+AI电力需求加成；"实物资产"轮动的一部分</td><td><span class="pill p-med">吸筹中</span></td><td>保留AI上行空间的对冲 — 防御性股息+数据中心需求增长</td></tr>
+    <tr><td><b>可选消费</b></td><td>Q2 ETF流出45亿美元；就业疲软雪上加霜</td><td><span class="pill p-low">流出</span></td><td>融资端做空候选；对就业市场恶化最敏感</td></tr>
+  </table>
+  <div style="color:var(--muted);font-size:12px;margin-top:8px">轮动信号解读：必需消费+能源新高、可选消费失血 = 周期后段降风险，尚非衰退定位。若公用事业/必需消费加速上涨且金融股回落，则升级为衰退姿态。</div>
+</section>
+
+<section class="card">
+  <h2>A/H溢价监测 — 两地上市：科技 / 硬件 / 资源 / AI相关</h2>
+  <div style="margin-bottom:10px">恒生沪深港通AH股溢价指数：<b>约119</b>（低于120；较2024年2月高点157.9大幅回落 — 港股相对A股正在重估）。指数>100 = A股更贵。</div>
+  <table class="wide">
+    <tr><th style="width:22%">名称</th><th style="width:14%">板块</th><th style="width:18%">A vs H</th><th>解读 / 交易含义</th></tr>
+    <tr><td><b>宁德时代</b>（300750 / 3750）</td><td>硬件 / 电池</td><td class="ah-flip">H股溢价约+43%</td><td>历史性倒挂 — 国际资金愿为H股付更高价。硬科技H股筹码稀缺+南向买盘。A股是便宜的一腿。</td></tr>
+    <tr><td><b>澜起科技</b>（688008 / H）</td><td>AI硬件 / 互连芯片</td><td class="ah-flip">H股溢价约+14%</td><td>AI硬科技同样的倒挂形态。关注解禁后价差的均值回归。</td></tr>
+    <tr><td><b>兆易创新</b>（603986 / H）</td><td>存储 / NOR闪存</td><td class="ah-flip">H股溢价约+25%</td><td>存储周期代理标的；H股溢价说明全球投资者偏好经由港股布局AI存储逻辑。</td></tr>
+    <tr><td><b>中芯国际</b>（688981 / 981）</td><td>晶圆代工 / AI芯片</td><td>A股溢价（宽幅，双重上市芯片股的常态）</td><td>国产替代核心瓶颈环节。H股是同一逻辑的价值腿 — 与南向资金流形成共振。</td></tr>
+    <tr><td><b>银行 / 券商</b>（工行、建行、中信证券等）</td><td>金融</td><td>A股溢价 — 最宽的一档</td><td>传统A股溢价延续；H股股息率有吸引力 — 南向资金最爱的红利对冲仓。</td></tr>
+    <tr><td><b>资源股</b>（中海油、紫金、中铝等）</td><td>能源 / 材料</td><td>A股溢价 — 收窄中</td><td>油价/黄金买盘+南向资金压缩价差。H股资源=带估值缓冲的通胀对冲。</td></tr>
+  </table>
+  <div style="color:var(--muted);font-size:12px;margin-top:8px">⚠ 个股溢价为最近报道数据（SCMP，2026年4–5月）；指数为4月29日水平。个股价差每日变动 — 每日刷新将更新本表；执行配对交易前请在 hsi.com.hk AH溢价页面核实实时数据。</div>
+</section>
+
+<section class="grid g2">
+  <div class="card">
+    <h2>市场焦点 — 全市场在盯什么</h2>
+    <ul class="clean">
+      <li><b>滞胀之问。</b>非农5.7万 + 核心PCE 3.4%：弱到不能加息，热到不能降息。7月中旬CPI是日历上最重要的数据。</li>
+      <li><b>Meta自建风险。</b>7/2芯片股暴跌被Meta云计算计划放大；券商称算力"绝对短缺"。Meta财报的任何澄清都将撼动整个存储/GPU链。</li>
+      <li><b>AI变现证据。</b>Q2收入能否匹配7,000–9,000亿美元资本开支？7月底云巨头财报=判决书。</li>
+      <li><b>存储周期见顶观察。</b>三星Q2初步业绩（约7/7）是HBM板块下一个硬数据。</li>
+      <li><b>A/H倒挂扩散？</b>宁德时代式H股溢价在硬科技蔓延 — 关注新AI上市公司（智谱、MiniMax）能否支撑港股重估。</li>
+      <li><b>国产替代放量。</b>寒武纪50万颗目标（中芯7nm）— 关注产能/良率验证。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>催化剂日历</h2>
+    <table class="cal">
+      <tr><td>7/3–7/4</td><td>美股半日市+独立日休市 — 流动性稀薄，下周一跳空风险</td></tr>
+      <tr><td>约7/7</td><td>三星Q2初步业绩 — 存储周期强度首个硬测试；为整个HBM板块定调</td></tr>
+      <tr><td>7月中</td><td>美国CPI — 决定性数据：就业疲软的宽松交易能否延续，还是加息预期回归</td></tr>
+      <tr><td>7月中</td><td>台积电Q2+月度营收 — 真实AI芯片需求最干净的读数</td></tr>
+      <tr><td>7月底</td><td>SK海力士Q2 — HBM4定价/订单指引</td></tr>
+      <tr><td>7月底</td><td>云巨头财报（微软、谷歌、Meta、亚马逊）— 资本开支指引+AI收入=变现判决；Meta云计划澄清</td></tr>
+      <tr><td>7月FOMC</td><td>美联储会议 — 非农后加息大概率出局；关注异议票/点阵图措辞</td></tr>
+      <tr><td>8月初</td><td>7月非农 — 确认或否定就业市场走弱</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>可执行操作计划</h2>
+  <div class="tabs">
+    <button class="on" onclick="showTab('cn','tac',this)">战术 · 1–2周</button>
+    <button onclick="showTab('cn','qtr',this)">波段 · 1–3个月</button>
+  </div>
+  <div id="tac-cn">
+    <div class="action"><span class="tag t-buy">半仓再配置</span><div><b>非农爆冷部分触发了再入场信号 — 以半仓行动。</b>加息出局+恐惧指数31+抄底资金活跃，支持回补对冲、在优质AI标的建立底仓。满仓需待7月中旬CPI确认；若CPI爆表则全部逆转。</div></div>
+    <div class="action"><span class="tag t-watch">等待确认</span><div><b>韩国：7/3的+2.9%反弹需要外资确认。</b>查KRX投资者分类数据 — 若外资在反弹中净买入，第一入场信号触发；可在约7/7三星初步业绩前加仓三星/海力士。纯散户反弹会消退。</div></div>
+    <div class="action"><span class="tag t-buy">持续吸纳</span><div><b>港股：继续跟随南向资金逢低布局H股AI/科技</b> — 善用A/H表：优先买便宜的一腿（中芯H股、资源H股）；倒挂标的（宁德、兆易）A股才是价值入口。</div></div>
+    <div class="action"><span class="tag t-hedge">对冲轮换</span><div><b>对冲仓重建选医药/医疗+公用事业，而非必需消费/能源。</b>后两者已在历史高位 — 人群已先你一步。医药是剩余防御价值最佳；公用事业自带AI电力加成。以可选消费作为融资端空头（就业疲软首先冲击它）。</div></div>
+    <div class="action"><span class="tag t-trim">回避</span><div><b>不给韩国散户过热题材股新资金；尊重7/3–7/4美股假期流动性</b> — 避免在稀薄盘口下大单。</div></div>
+  </div>
+  <div id="qtr-cn" style="display:none">
+    <div class="action"><span class="tag t-buy">核心超配</span><div><b>中国国产替代链 — 全板块最可持续的驱动（政策倒逼、对美联储不敏感）。</b>通过中芯国际（H股=价值腿）、国产设备/材料、华为链供应商表达，而非定价完美的寒武纪本体。</div></div>
+    <div class="action"><span class="tag t-buy">分批建仓</span><div><b>HBM板块经由7月财报季分批买入。</b>392万亿韩元建厂承诺+"绝对短缺"论支撑逻辑；Meta自建是7月底财报需监控的新风险。逻辑失效在于HBM4定价失望，而非宏观波动。</div></div>
+    <div class="action"><span class="tag t-buy">轮动配置</span><div><b>"实物资产"轮动：电力、电网、数据中心实体基建、散热、网络设备。</b>比半导体拥挤度低，共享同一资本开支流，且经由公用事业兼作防御仓。</div></div>
+    <div class="action"><span class="tag t-watch">配对交易</span><div><b>A/H价差组合：</b>做多倒挂标的（宁德、兆易）A股对其H股的均值回归；做多宽A溢价金融/资源的H股赚取股息+南向压缩。小仓位 — 价差收敛前可能先走扩。</div></div>
+    <div class="action"><span class="tag t-watch">关键抉择</span><div><b>7月底云巨头财报=本季度的岔路口。</b>变现有证据+资本开支指引不变 → 全面回补半导体/HBM。资本开支-收入缺口扩大+Meta确认自建 → 结构性削减动量腿，转向中国政策标的+实物资产+医药。</div></div>
+    <div class="action"><span class="tag t-hedge">仓位纪律</span><div><b>尊重集中度数学。</b>两只股票约占KOSPI一半；几只股票主导纳指。限制单一主题敞口；保留现金弹药 — 结构性牛市中的恐惧阶段正是全年最佳买点出现之处。</div></div>
+  </div>
+</section>
+
+<div class="src card">
+  <h2>资料来源</h2>
+  <a href="https://www.cnbc.com/2026/07/02/jobs-report-june-2026-.html">CNBC：6月非农5.7万</a> ·
+  <a href="https://www.cnbc.com/amp/2026/07/02/us-treasury-yields-rise-as-investors-await-june-jobs-report.html">CNBC：2年期收益率回落</a> ·
+  <a href="https://invezz.com/news/2026/07/03/why-are-samsung-and-sk-hynix-stocks-rebounding-sharply-today/">Invezz：7/3三星/海力士反弹</a> ·
+  <a href="https://www.cnbc.com/2026/07/02/samsung-sk-hynix-shares-slide-kospi-tech-selloff-nasdaq.html">CNBC：7/2 KOSPI暴跌</a> ·
+  <a href="https://www.thestandard.com.hk/finance/article/336314/Hong-Kong-shares-close-higher-Zijin-Mining-surges-9pc">英文虎报：恒指23,350 +1.28%（7/3）</a> ·
+  <a href="https://stock.jrj.com.cn/2026/07/02150557668799.shtml">金融界：创业板指−5.71%、科创50−7.7%（7/2）</a> ·
+  <a href="https://www.nbd.com.cn/articles/2026-06-30/4441924.html">每经：上半年科创50+64%、创业板+35%</a> ·
+  <a href="https://stock.jrj.com.cn/2026/06/30181557636156.shtml">金融界：两融余额破3万亿</a> ·
+  <a href="https://www.scmp.com/business/china-business/article/3350886/premium-mainland-china-shares-erodes-or-flips-capital-flows-hong-kong">SCMP：A/H溢价倒挂（宁德H +43%）</a> ·
+  <a href="https://www.hsi.com.hk/eng/indexes/all-indexes/ahpremium">恒指公司：AH溢价指数</a> ·
+  <a href="https://www.scmp.com/business/banking-finance/article/3358201/southbound-stock-connect-flows-surge-record-us152b-driven-hong-kongs-ipo-revival">SCMP：南向创纪录1,520亿美元</a> ·
+  <a href="https://news.futunn.com/en/post/74124625/data-snapshot-northbound-capital-and-top-tier-speculative-funds-jointly">富途：北向买入存储芯片/京东方</a> ·
+  <a href="https://openthemagazine.com/business/hedge-funds-double-down-on-ai-stocks-as-chipmakers-become-wall-streets-biggest-bet">高盛PB：对冲基金半导体仓位创纪录</a> ·
+  <a href="https://www.cnbc.com/2026/06/08/kospi-sk-hynix-samsung-electronics-why-foreign-investors-are-selling.html">CNBC：外资卖出韩股620亿美元</a> ·
+  <a href="https://www.schwab.com/learn/story/stock-sector-outlook">嘉信：必需消费/能源新高与轮动</a> ·
+  <a href="https://www.scmp.com/tech/article/3351894/revenue-jumps-chinas-cambricon-metax-amid-thirst-domestic-ai-chips">SCMP：寒武纪</a> ·
+  <a href="https://www.cnbc.com/2026/04/30/ai-boom-big-tech-capital-expenditures-now-seen-topping-1-trillion-in-2027-.html">CNBC：2027资本开支超1万亿</a> ·
+  <a href="https://www.datacenterdynamics.com/en/news/samsung-and-sk-hynix-to-scale-up-memory-production-capacity-in-2026-to-meet-ai-demand/">DCD：392万亿韩元HBM厂</a> ·
+  <a href="https://www.cnn.com/markets/fear-and-greed">CNN恐惧贪婪指数</a>
+</div>
+
+<div class="foot">本快照基于公开网络信息编制（2026年7月3日）。港股/韩股为7/3收盘；A股为7/2收盘+7/3盘中初值。非投资建议 — 仅供分析决策参考。交易前请核实数据。点击右上角 EN 切换英文版。</div>
+
+</div>
+
+<script>
+var curLang = 'en';
+function applyLang(){
+  document.getElementById('ver-en').style.display = curLang==='en'?'block':'none';
+  document.getElementById('ver-cn').style.display = curLang==='cn'?'block':'none';
+  document.getElementById('langbtn').textContent = curLang==='en'?'中文':'EN';
+  document.documentElement.lang = curLang==='en'?'en':'zh-CN';
+  try{localStorage.setItem('mm_lang',curLang);}catch(e){}
+}
+function toggleLang(){ curLang = curLang==='en'?'cn':'en'; applyLang(); }
+function showTab(lang,id,btn){
+  document.getElementById('tac-'+lang).style.display = id==='tac'?'block':'none';
+  document.getElementById('qtr-'+lang).style.display = id==='qtr'?'block':'none';
+  var tabs = btn.parentNode.querySelectorAll('button');
+  for(var i=0;i<tabs.length;i++){tabs[i].classList.remove('on');}
+  btn.classList.add('on');
+}
+try{ var saved = localStorage.getItem('mm_lang'); if(saved==='cn'||saved==='en'){curLang=saved;} }catch(e){}
+applyLang();
+</script>
+</body>
+</html>
